@@ -1,4 +1,4 @@
-﻿
+﻿﻿
 
 // NPC GENER BY Polly & EDITED BY HANS TO PT-BR MOB'S LANGUAGE
 // ********************************************
@@ -96552,23 +96552,23 @@
 
 // no1�npc1
 // ********************************************
-#	[3509]
-	MinuteGenerate:	1
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		reiners
-	Follower:	reiners
-	RouteType:	2
-	Formation:	0
-	StartX:		2468
-	StartY:		1998
-	StartRange:	0
-	StartWait:	9
-	DestX:		2468
-	DestY:		1998
-	DestRange:	0
-	DestWait:	4
+//#	[3509]
+//	MinuteGenerate:	1
+//	MaxNumMob:	1
+//	MinGroup:	0
+//	MaxGroup:	0
+//	Leader:		reiners
+//	Follower:	reiners
+//	RouteType:	2
+//	Formation:	0
+//	StartX:		2468
+//	StartY:		1998
+//	StartRange:	0
+//	StartWait:	9
+//	DestX:		2468
+//	DestY:		1998
+//	DestRange:	0
+//	DestWait:	4
 
 
 // no2
@@ -96699,23 +96699,23 @@
 
 // no8
 // ********************************************
-#	[3516]
-	MinuteGenerate:	1
-	MaxNumMob:	1
-	MinGroup:	0
-	MaxGroup:	0
-	Leader:		reimers
-	Follower:	reimers
-	RouteType:	2
-	Formation:	0
-	StartX:		2456
-	StartY:		2001
-	StartRange:	0
-	StartWait:	9
-	DestX:		2456
-	DestY:		2001
-	DestRange:	0
-	DestWait:	8
+//#	[3516]
+//	MinuteGenerate:	1
+//	MaxNumMob:	1
+//	MinGroup:	0
+//	MaxGroup:	0
+//	Leader:		reimers
+//	Follower:	reimers
+//	RouteType:	2
+//	Formation:	0
+//	StartX:		2456
+//	StartY:		2001
+//	StartRange:	0
+//	StartWait:	9
+//	DestX:		2456
+//	DestY:		2001
+//	DestRange:	0
+//	DestWait:	8
 
 
 // no9

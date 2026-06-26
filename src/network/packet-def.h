@@ -297,6 +297,23 @@ struct packet_request_add_points
 	int unknown;
 };
 
+// 27BH
+struct packet_request_open_npc_store
+{
+    struct packet_header header;
+    short npc_id;
+    short warp;
+};
+
+// 17CH
+struct packet_open_npc_store
+{
+    struct packet_header header;
+    int merchant;
+    struct item_st items[27];
+    int unknown;
+};
+
 // 338H
 struct packet_dead_mob
 {

@@ -35,7 +35,7 @@ segregate_packet(unsigned char *packet, int user_index)
 	if (g_users[user_index].server_data.mode == USER_ACCEPT) {
 		if (header->size != 116)
 			return false;
-		
+
 		g_users[user_index].server_data.mode = USER_LOGIN;
 
 		struct packet_request_login *login_request = (struct packet_request_login *) header;
@@ -71,6 +71,8 @@ segregate_packet(unsigned char *packet, int user_index)
 		return enter_world((struct packet_request_enter_world *) header, user_index);
 	case 0x277:
 		return request_add_points((struct packet_request_add_points *) header, user_index);
+	case 0x27B:
+	    return request_open_npc((struct packet_request_open_npc_store *) header, user_index);
 	case 0x215:
 		return request_return_char_list(user_index);
 	case 0x376:
@@ -90,6 +92,8 @@ segregate_packet(unsigned char *packet, int user_index)
 	case 0x366:
 	case 0x367:
 		return request_movement((struct packet_request_action *) header, user_index);
+	case 0x399:
+	    return true; // Toggle PK
 	case 0x369:
 	case 0x2CB:
 		return true;

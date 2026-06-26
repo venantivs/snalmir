@@ -14,6 +14,7 @@
 #include "client_packets.h"
 #include "../network/server.h"
 #include "../network/socket-utils.h"
+#include "base-def.h"
 #include "mob.h"
 #include "base_functions.h"
 #include "world.h"
@@ -80,7 +81,7 @@ request_add_points(struct packet_request_add_points *request_add_points, int use
 
 		(*master)++;
 		user->p_master--;
-		
+
 		get_current_score(user_index);
 		send_etc(user_index);
 		send_score(user_index);
@@ -102,7 +103,7 @@ request_add_points(struct packet_request_add_points *request_add_points, int use
 		bool success = false;
 		int required_class = get_effect_value(request_add_points->info, EF_CLASS);
 		int class_info = user->class_info;
-		
+
 		if (((required_class >> class_info) & 1) == 0) {
 			send_client_message("Nao pode aprender skills desta classe!", user_index);
 			return true;
@@ -147,6 +148,42 @@ request_add_points(struct packet_request_add_points *request_add_points, int use
 }
 
 bool
+request_open_npc(struct packet_request_open_npc_store *request_open_npc_store, int user_index)
+{
+    int mob = request_open_npc_store->npc_id;
+    if (mob < BASE_MOB || mob >= MAX_SPAWN_LIST)
+        return true;
+
+    struct mob_server_st player = g_mobs[user_index];
+    struct mob_server_st npc = g_mobs[mob];
+
+    double distance = get_distance(player.mob.current, npc.mob.current);
+
+    if (distance > 4)
+        return true;
+
+    short merch = npc.mob.b_status.merchant;
+    if (merch != 1 && merch != 3 && merch != 19)
+        return true;
+
+    struct packet_open_npc_store open_npc_store = {0};
+
+    open_npc_store.header.size = sizeof(struct packet_open_npc_store);
+    open_npc_store.header.operation_code = 0x17C;
+    open_npc_store.header.index = 7530;
+    open_npc_store.merchant = merch;
+
+    for (size_t i = 0; i < 27; i++) {
+        memcpy(&open_npc_store.items[i], &g_mobs[mob].mob.inventory[(i % 9) + ((i / 9) * 27)], sizeof(struct item_st));
+    }
+
+    add_client_packet((unsigned char *) &open_npc_store, xlen(&open_npc_store), user_index);
+    send_all_packets(user_index);
+
+    return true;
+}
+
+bool
 request_return_char_list(int user_index)
 {
 	struct mob_server_st *mob = &g_mobs[user_index];
@@ -183,7 +220,7 @@ request_return_char_list(int user_index)
 	send_signal(0x116, user_index);
 
 	g_users[user_index].server_data.mode = USER_SELCHAR;
-	
+
 	clear_property(mob);
 
 	return true;
@@ -257,7 +294,7 @@ request_logout_char(int user_index)
 		save_client(user_index);
 
 	if (user->server_data.mode >= USER_PLAY) {
-		
+
 		struct mob_server_st *mob = &g_mobs[user_index];
 
 		for (size_t i = 0; i < MAX_PARTY; i++) {
@@ -266,13 +303,13 @@ request_logout_char(int user_index)
 			if (baby_mob_index <= 0)
 				continue;
 
-			if (baby_mob_index <= MAX_USERS_PER_CHANNEL || baby_mob_index >= MAX_SPAWN_LIST) { 
+			if (baby_mob_index <= MAX_USERS_PER_CHANNEL || baby_mob_index >= MAX_SPAWN_LIST) {
 				mob->baby_mob[i] = 0;
 				continue;
 			}
 
 			struct mob_server_st *baby_mob = &g_mobs[baby_mob_index];
-	
+
 			if (!is_summon(*baby_mob)){
 				mob->baby_mob[i] = 0;
 				continue;
@@ -302,7 +339,7 @@ bool
 request_command(struct packet_request_command *request_command, int user_index)
 {
 	struct mob_server_st *mob = &g_mobs[user_index];
-	
+
 	char tmp[100];
 	request_command->e_value[99] = '\0';
 	request_command->e_command[15] = '\0';
@@ -750,7 +787,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 	if (skill_id >= 0 && skill_id < MAX_SKILL_DATA) {
 		if (g_skill_data[skill_id].passive_check > 0)
 			return true;
-			
+
 		int skill_tick = g_users[user_index].last_skill_tick[skill_id];
 		if (skill_tick != -1 && timestamp != 0x0E0A1ACA) {
 			unsigned int result_timestamp = timestamp - skill_tick;
@@ -915,7 +952,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 			damage = 0;
 			if (i > 0 && attack_area->header.size < sizeof(struct packet_attack_straight) && mob->mob.class_info != 3 && (mob->mob.learn & (1 << 6)) == false)
 				continue;
-			
+
 			//00431DD3
 			int flag_double_critical = false; //2fc
 			if (i == 0) {
@@ -1014,7 +1051,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 
 				//00432424
 				damage = get_skill_damage_by_master(damage, defense, calc_skill_master_3);
-				
+
 				//Fanatismo, Carga, Golpe_Mortal, Espada_da_F�nix, Golpe_Duplo, Contra_Ataque, Ataque_da_Alma, Punhalada_Venenosa, Nevoa_Venenosa, Som_das_Fadas,
 				//F�ria_de_Gaia, Ataque_Fatal, Tempestade_De_Raios, Golpe_Felino, Explos�o_Et�rea, L�mina_das_Sombras, Prote��o_Das_Sombras
 				if (skill_instance_type == 1) {
@@ -1050,7 +1087,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 					damage = (damage * calc) / 10;
 				} else { //00432585
 					//Giro_da_F�ria, Flecha_M�gica, Choque_Divino, Julgamento_Divino
-					if (skill_instance_type == 4) { 
+					if (skill_instance_type == 4) {
 						int calc = abs(rand() % 4) + 10;
 						if (calc < 0) {
 							calc = 0;
@@ -1061,8 +1098,8 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 					}
 				}
 			} //004325E9 - Cura, Recuperar, Renascimento
-			else if (skill_instance_type == 6) { 
-			
+			else if (skill_instance_type == 6) {
+
 				if (target_mob->mob.cape == 4)
 					continue;
 
@@ -1191,7 +1228,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 					max_mob_gen = max;
 
 				struct mob_st *gen = &g_baby_list[mob_gen_index];
-				
+
 				if (mob->evoc_time > 150)
 					return true;
 
@@ -1199,10 +1236,10 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 					int index = mob->baby_mob[bb];
 					if (index <= 0)
 						continue;
-					
+
 					if (index <= MAX_USERS_PER_CHANNEL || index >= MAX_SPAWN_LIST) {
 						mob->baby_mob[bb] = 0;
-						continue; 
+						continue;
 					}
 
 					struct mob_server_st *baby_mob = &g_mobs[index];
@@ -1399,7 +1436,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 			attack_area->target[i].damage = -3;
 			continue;
 		}
-			
+
 
 		if (target_index < MAX_USERS_PER_CHANNEL || target_mob->mob.cape == 4) { // calculo do dano adicional do bonus de perfura��o
 			//00433D17
@@ -1587,7 +1624,7 @@ request_attack(struct packet_attack_area *attack_area, int user_index)
 					// 	add_enemy_list(party_member, target_index);
 				}
 			}
-			
+
 			//00434A5B
 			party_leader = target_mob->party_leader;
 			party_index = target_mob->party_index;
@@ -1683,13 +1720,13 @@ request_movement(struct packet_request_action *request_action, int user_index)
 	struct mob_server_st *mob = &g_mobs[user_index];
 
 	mob->mob.dest = destination;
-	
+
 	if (request_action->type != MOVE_NORMAL)
 		return false;
-	
+
 	if (mob->mob.current.X == destination.X && mob->mob.current.Y == destination.Y)
 		return true;
-	
+
 	if (get_distance(mob->mob.current, destination) > 30)
 		return true;
 
@@ -1704,11 +1741,11 @@ request_movement(struct packet_request_action *request_action, int user_index)
 					mob->buffer_time[i] = 0;
 
 					get_current_score(user_index);
-					send_etc(user_index);					
+					send_etc(user_index);
 					send_score(user_index);
 					send_affects(user_index);
 
-					send_all_packets(user_index);					
+					send_all_packets(user_index);
 				}
 			}
 		}
@@ -1738,11 +1775,11 @@ request_movement(struct packet_request_action *request_action, int user_index)
 	}
 
 	mob->mob.last_position = mob->mob.current;
-	
+
 	if (request_action->header.operation_code == 0x366)
 		get_action(user_index, destination, MOVE_NORMAL, NULL);
 	else
 		get_action(user_index, destination, MOVE_NORMAL, request_action->command);
-	
+
 	return true;
 }
