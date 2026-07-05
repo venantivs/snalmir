@@ -19,8 +19,8 @@ short g_mob_grid[MAX_INIT_ITEM_LIST][MAX_INIT_ITEM_LIST] = { 0 };
 short g_item_grid[MAX_INIT_ITEM_LIST][MAX_INIT_ITEM_LIST] = { 0 };
 int g_height_grid[MAX_INIT_ITEM_LIST][MAX_INIT_ITEM_LIST] = { 0 };
 struct guildzone_st g_guild_zone[MAX_GUILD_ZONE] = { 0 };
-struct teleport_st teleport_list[MAX_TELEPORT] = { 0 };
-int teleport_count = 0;
+struct teleport_st g_teleport_list[MAX_TELEPORT] = { 0 };
+int g_teleport_count = 0;
 bool at_war = false;
 int max_item_init = 0;
 
@@ -231,8 +231,8 @@ void
 read_height_map()
 {
   FILE *height_map_fd = NULL;
-  
-  height_map_fd = fopen("HeightMap.dat", "rb");
+
+  height_map_fd = fopen("./bin/HeightMap.dat", "rb");
 	if (height_map_fd == NULL)
 		fatal_error("Could not read HeightMap.dat");
 
@@ -273,24 +273,24 @@ initialize_ground_items()
 
 	}
 
-	return true;  
+	return true;
 }
 
 void
 read_teleport()
 {
-  FILE *teleport_fd = NULL;
-  
-  teleport_fd = fopen("teleport.txt", "rt");
+    FILE *teleport_fd = NULL;
+
+    teleport_fd = fopen("./bin/teleport.txt", "rt");
 	if (teleport_fd == NULL)
-    fatal_error("Could not read teleport.txt");
+        fatal_error("Could not read teleport.txt");
 
 	int ret;
 	struct teleport_st teleport;
 
-	memset(teleport_list, 0, sizeof(struct teleport_st));
+	memset(g_teleport_list, 0, sizeof(struct teleport_st));
 	char tmp[255];
-	while (fgets(tmp, sizeof(tmp), teleport_fd) && teleport_count < MAX_TELEPORT) {
+	while (fgets(tmp, sizeof(tmp), teleport_fd) && g_teleport_count < MAX_TELEPORT) {
 		if (*tmp == '\n' || *tmp == '#')
 			continue;
 
@@ -300,8 +300,8 @@ read_teleport()
 		teleport.func = 0;
 
 		if (ret == 5) {
-			memcpy(&teleport_list[teleport_count], &teleport, sizeof(struct teleport_st));
-			teleport_count++;
+			memcpy(&g_teleport_list[g_teleport_count], &teleport, sizeof(struct teleport_st));
+			g_teleport_count++;
 		}
 	}
 
@@ -311,14 +311,14 @@ read_teleport()
 void
 read_guild_zone()
 {
-  FILE *guild_zone_fd = NULL;
+    FILE *guild_zone_fd = NULL;
 
-  guild_zone_fd = fopen("guild_zone.txt", "rt");
+    guild_zone_fd = fopen("./bin/guild_zone.txt", "rt");
 
-  if (guild_zone_fd == NULL)
-    fatal_error("Could not load guild_zone.txt");
+    if (guild_zone_fd == NULL)
+        fatal_error("Could not load guild_zone.txt");
 
-  int zone_index;
+    int zone_index;
 	struct guildzone_st zone;
 	char tmp[1024];
 
@@ -341,7 +341,7 @@ read_guild_zone()
 			memcpy(&g_guild_zone[zone_index], &zone, sizeof(struct guildzone_st));
 	}
 
-  fclose(guild_zone_fd);
+    fclose(guild_zone_fd);
 }
 
 bool
@@ -372,4 +372,3 @@ remove_object(int mob_index, struct position_st position, int flag)
 
 	return false;
 }
-

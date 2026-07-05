@@ -122,13 +122,13 @@ void
 send_create_mob(int send_index, int create_index)
 {
   if (create_index <= MAX_USERS_PER_CHANNEL && g_mobs[create_index].mode == MOB_MARKET) {
-    // CREATES A MARKET MOB, TODO: Implement 
+    // CREATES A MARKET MOB, TODO: Implement
   } else {
 		get_create_mob(create_index, send_index);
 	}
 }
 
-void 
+void
 send_score(short index)
 {
 	if (index <= 0 || index >= MAX_SPAWN_LIST)
@@ -177,13 +177,13 @@ send_score(short index)
 	send_grid_multicast(user->mob.current, (unsigned char*) &refresh_score, 0); // Envia para todos os Indexes
 }
 
-void 
+void
 send_etc(short index)
 {
 	if (index <= 0 || index >= MAX_USERS_PER_CHANNEL)
 		return;
 
-  struct mob_st mob = g_mobs[index].mob;
+    struct mob_st mob = g_mobs[index].mob;
 
 	struct packet_refresh_etc refresh_etc;
 	refresh_etc.header.size = sizeof(struct packet_refresh_etc);
@@ -253,7 +253,7 @@ send_emotion(int index, int effect_type, int effect_value)
 }
 
 // TODO: REFATORAR
-void 
+void
 send_grid_multicast(struct position_st position, unsigned char *packet, int index)
 {
 	int VisX = VIEW_GRIDX, VisY = VIEW_GRIDY,
@@ -353,10 +353,10 @@ send_grid_multicast_with_packet(int mob_index, struct position_st position, unsi
 	for (int nY = min_pos_y; nY < max_pos_y; nY++) {
 		for (int nX = min_pos_x; nX < max_pos_x; nX++) {
 			int mob_id = g_mob_grid[nY][nX];
-			
+
 			if (mob_id <= 0 || mob_index == mob_id)
 				continue;
-			
+
 			if (packet != NULL && mob_id <= MAX_USERS_PER_CHANNEL)
 				send_one_packet((unsigned char*) packet, xlen(packet), mob_id);
 
@@ -504,13 +504,13 @@ send_party_experience(short mob_index, short killed_index)
 
 	for (size_t i = 0; i < MAX_PARTY; i++) {
 		int party_player_index = party->players[i];
-		
+
 		if (party_player_index == -1)
 			continue;
-		
+
 		if (party_player_index == mob_index)
 			continue;
-		
+
 		struct mob_server_st *party_player = &g_mobs[party_player_index];
 
 		int distance = get_distance(mob->mob.current, party_player->mob.current);
@@ -553,10 +553,10 @@ process_chaos_points(int killer_index, int killed_index)
 	short new_frag = get_total_kills(killer_index) + 1;
 	int cape_killer = get_cape_id(killer->equip[CAPE_SLOT].item_id);
 	int cape_killed = get_cape_id(killed->equip[CAPE_SLOT].item_id);
-	
+
 	if (cape_killer == 3 || cape_killed == 3)
 		return false;
-	
+
 	if (cape_killer == cape_killed)
 		return false;
 
@@ -596,10 +596,10 @@ send_mob_dead(int killer_index, int killed_index)
 		if (check_pvp_area(killer_index) >= 2 && !g_mobs[killer_index].in_duel) {
 			int minus_cp = 1;
 			bool frag = process_chaos_points(killer_index, killed_index);
-			
+
 			if (frag)
 				minus_cp = 4;
-			
+
 			short cpoint = (killer_index) - minus_cp;
 			if (check_pvp_area(killer_index) == 2) {
 				if (frag) {
@@ -717,10 +717,10 @@ send_attack(int attacker_index, int target_index)
 	if (target_index <= MAX_USERS_PER_CHANNEL) {
 		for (size_t i = 0; i < MAX_PARTY; i++) {
 			int index = target->baby_mob[i];
-			
+
 			if (index <= 0)
 				continue;
-			
+
 			if (index <= MAX_USERS_PER_CHANNEL || index >= MAX_SPAWN_LIST) {
 				target->baby_mob[i] = 0;
 				continue;
@@ -731,7 +731,7 @@ send_attack(int attacker_index, int target_index)
 				target->baby_mob[i] = 0;
 				continue;
 			}
-			
+
 			add_enemy_list(mob, attacker_index);
 		}
 	}
@@ -767,11 +767,11 @@ CM_CONT:
 			goto CM_CONT;
 		} else {
 			target->mob.status.current_mp = target->mob.status.current_mp - damage;
-			
+
 			send_grid_multicast(target->mob.current, (unsigned char*) &attack_single, 0);
 			get_current_score(target_index);
 			send_score(target_index);
-			
+
 			if (target_index < MAX_USERS_PER_CHANNEL) {
 				send_etc(target_index);
 				send_affects(target_index);
@@ -780,9 +780,9 @@ CM_CONT:
 		}
 	} else {
 		int hp = (target->mob.status.current_hp - damage);
-		
+
 		send_grid_multicast(target->mob.current, (unsigned char*) &attack_single, 0);
-		
+
 		if (hp <= 0) {
 			if (target_index <= MAX_USERS_PER_CHANNEL) {
 				attacker->current_target = 0;
@@ -864,7 +864,7 @@ CM_CONT:
 			}
 		}
 	}
-	
+
 	get_current_score(attacker_index);
 	send_score(attacker_index);
 

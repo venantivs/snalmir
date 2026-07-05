@@ -5,6 +5,7 @@
 #include "../core/user.h"
 #include "../core/mob.h"
 #include "../core/npc.h"
+#include "../core/world.h"
 
 extern struct user_server_st g_users[MAX_USERS_PER_CHANNEL];
 extern struct mob_server_st g_mobs[MAX_SPAWN_LIST];

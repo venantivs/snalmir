@@ -271,6 +271,36 @@ request_process_npc(struct packet_request_npc *request_npc, int user_index)
 }
 
 bool
+request_teleport(struct packet_request_teleport *request_teleport, int user_index)
+{
+    struct mob_st *player = &g_mobs[user_index].mob;
+
+    if (player->current.X != request_teleport->X || player->current.Y != request_teleport->Y)
+        return true;
+
+    for (size_t i = 0; i < g_teleport_count; i++) {
+        if (player->current.X >=g_teleport_list[i].from.X - 3 && player->current.X <=g_teleport_list[i].from.X + 3 && player->current.Y >= g_teleport_list[i].from.Y - 3 && player->current.Y <= g_teleport_list[i].from.Y + 3) {
+            if (g_teleport_list[i].price <= player->gold) {
+                player->gold -= g_teleport_list[i].price;
+                send_etc(user_index);
+
+                struct position_st destination;
+                destination.X = g_teleport_list[i].to.X + (rand() % 2);
+                destination.Y = g_teleport_list[i].to.Y + (rand() % 2);
+
+                send_teleport(user_index, destination);
+            } else {
+                send_client_message("Fundos insuficientes.", user_index);
+            }
+
+            break;
+        }
+    }
+
+    return true;
+}
+
+bool
 request_update_city(struct packet_request_change_city *request_change_city, int user_index)
 {
 	if (user_index < 0 || user_index > MAX_USERS_PER_CHANNEL)

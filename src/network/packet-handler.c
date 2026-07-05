@@ -79,6 +79,8 @@ segregate_packet(unsigned char *packet, int user_index)
 		return request_move_item((struct packet_request_move_item *) header, user_index);
 	case 0x28B:
 		return request_process_npc((struct packet_request_npc *) header, user_index);
+	case 0x290:
+	    return request_teleport((struct packet_request_teleport *) header, user_index);
 	case 0x291:
 		return request_update_city((struct packet_request_change_city *) header, user_index);
 	case 0x334:

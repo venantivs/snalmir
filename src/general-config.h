@@ -21,7 +21,7 @@
 #define DROP_RATE 1 /* Rate de Drop (MIN: 1, MAX: 100). */
 
 /* Configuração do servidor HTTP */
-#define HTTP_SERVER_ENABLED 1		/* Caso 0, o servidor HTTP não será inicializado. */
+#define HTTP_SERVER_ENABLED 0		/* Caso 0, o servidor HTTP não será inicializado. */
 #define HTTP_SERVER_PORT 80		/* Porta do servidor HTTP. */
 #define HTTP_MAX_PENDING_CONNECTIONS 50	/* Máximo de conexões pendentes no servidor HTTP. */
 

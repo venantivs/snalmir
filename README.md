@@ -31,7 +31,7 @@ Por ser um projeto para estudos, o objetivo foi simplificar ao máximo as compli
 - [x] Mover
 - [x] Ataque
 - [x] Pontos de Atributos
-- [ ] Teleports
+- [x] Teleports
 - [ ] Quests
 - [ ] Usar Item
 - [ ] NPCs

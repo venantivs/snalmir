@@ -133,6 +133,7 @@ void
 	load_game_skills();
 	load_base_char_mobs();
 	load_npcs();
+	load_world();
 
 	struct itimerval it_val;
 

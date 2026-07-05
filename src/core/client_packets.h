@@ -11,6 +11,7 @@ bool request_update_city(struct packet_request_change_city *request_change_city,
 bool request_logout_char(int user_index);
 bool request_return_char_list(int user_index);
 bool request_process_npc(struct packet_request_npc *request_npc, int user_index);
+bool request_teleport(struct packet_request_teleport *request_teleport, int user_index);
 bool request_command(struct packet_request_command *request_command, int user_index);
 bool request_move_item(struct packet_request_move_item *request_move_item, int user_index);
 bool request_attack(struct packet_attack_area *attack_area, int user_index);
